@@ -1,6 +1,6 @@
 {
   "name": "@ultidem/sdk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Sign in with One for JavaScript and TypeScript. Verify OpenID Connect ID tokens, selective disclosures and post-quantum signatures in Node.js.",
   "type": "module",
   "sideEffects": [

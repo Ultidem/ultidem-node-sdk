@@ -2806,8 +2806,7 @@ Each level now spans more than one kind of evidence, and the
 wording names the weakest thing a level admits rather than the strongest:
 `low` includes a plastic card a forger could print and an estimate a model
 made, and a summary that described only the signed-document case would be
-the one a person believed. `substantial` still says that without a holder
-binding the check proves the DOCUMENT, not the person.
+the one a person believed.
 
 ### [`AssuranceBitName`](../src/mrtd/assurance.ts) (type)
 
@@ -2820,6 +2819,11 @@ Which named bits are set, in bit order.
 ### [`assuranceLevel`](../src/mrtd/assurance.ts)
 
 OIDC4IDA `assurance_level` from the bitfield.
+
+A trusted, in-date chip with verified data and a valid signer reaches
+`substantial` with either an anti-clone check or a live face match.
+Only the issuer can tell whether the chip offered an anti-clone check.
+It must require that check when offered.
 
 `high` needs the holder actually bound to the document, and either form of
 that binding counts — the issuer-verified one (bits 8, 9) or the

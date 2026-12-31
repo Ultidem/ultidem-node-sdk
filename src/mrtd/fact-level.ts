@@ -25,7 +25,7 @@ import { assuranceLevel, meetsAssuranceLevel, type AssuranceLevel } from "./assu
 const ASSURANCE_ISSUER_VALUES = {
   /** Chip and mDL evidence: a state signature was verified. */
   DOCUMENT: "ultidem-document",
-  /** A physical document examined by the phone's camera. Signs only the
+  /** Printed documents and fallback chip checks. Signs only the
    *  `_low` facts, so a leak of it forges nothing a strong request accepts. */
   DOCUMENT_LOW: "ultidem-document-low",
   /** Facial age estimation. */
@@ -40,7 +40,7 @@ const ASSURANCE_FACT_VALUES = {
   DOCUMENT_IDENTITY: "document_identity",
   AGE_LOW: "age_low",
   DOCUMENT_IDENTITY_LOW: "document_identity_low",
-  /** citizenship from a chip that cannot reach `substantial`.
+  /** Citizenship issued under a low assurance policy.
    *  ONE fact carrying the country as a value, not one per country. */
   CITIZENSHIP_LOW: "citizenship_low",
   AGE_ESTIMATE: "age_estimate",

@@ -5,7 +5,7 @@ import { checkPublicText } from "../scripts/boundary.mjs";
 it("keeps the public version in sync across the package, lockfile and changelog", () => {
   const { version } = JSON.parse(readFileSync("package.json", "utf8"));
   const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
-  expect(version).toBe("1.0.0");
+  expect(version).toBe("1.0.1");
   expect(lock.version).toBe(version);
   expect(lock.packages[""].version).toBe(version);
   const headings = readFileSync("CHANGELOG.md", "utf8").match(/^## \[\d.*$/gm);

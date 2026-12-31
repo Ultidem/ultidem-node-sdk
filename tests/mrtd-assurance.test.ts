@@ -48,7 +48,25 @@ describe("assuranceLevel", () => {
     expect(assuranceLevel(SUBSTANTIAL & ~bit("PASSIVE_AUTH"))).toBe("none");
   });
 
-  it("is low until the check is anchored, in date and anti-cloned", () => {
+  it("checks every combination of chip requirements and binding sources", () => {
+    const common = SUBSTANTIAL & ~bit("CHIP_AUTH_ACTIVE");
+    for (const base of [common, ...assuranceBitNames(common).map((name) => common & ~bit(name))]) {
+      for (const anti of [0, bit("CHIP_AUTH_ACTIVE"), bit("CHIP_AUTH_DEVICE_ATTESTED"), bits("CHIP_AUTH_ACTIVE", "CHIP_AUTH_DEVICE_ATTESTED")]) {
+        for (const face of [0, bit("HOLDER_FACE_MATCH"), bit("HOLDER_FACE_MATCH_ATTESTED"), bits("HOLDER_FACE_MATCH", "HOLDER_FACE_MATCH_ATTESTED")]) {
+          for (const live of [0, bit("HOLDER_LIVENESS"), bit("HOLDER_LIVENESS_ATTESTED"), bits("HOLDER_LIVENESS", "HOLDER_LIVENESS_ATTESTED")]) {
+            const value = base | anti | face | live;
+            const expected = !hasAssuranceBit(base, "EVIDENCE_CHIP") || !hasAssuranceBit(base, "PASSIVE_AUTH")
+              ? "none"
+              : base !== common || (!anti && !(face && live)) ? "low"
+              : hasAssuranceBit(anti, "CHIP_AUTH_ACTIVE") && face && live ? "high" : "substantial";
+            expect(assuranceLevel(value), assuranceBitNames(value).join(", ")).toBe(expected);
+          }
+        }
+      }
+    }
+  });
+
+  it("is low without trust or either binding", () => {
     expect(assuranceLevel(bits("EVIDENCE_CHIP", "PASSIVE_AUTH"))).toBe("low");
     // Anchored and in date, but nothing proved the chip was not a copy.
     expect(assuranceLevel(SUBSTANTIAL & ~bit("CHIP_AUTH_ACTIVE"))).toBe("low");

@@ -27,6 +27,7 @@ export async function exercise({
   README4,
   oidc1,
   assurance1,
+  assurance2,
   "direct-sign-in1": server,
   "direct-sign-in2": page,
   "direct-sign-in3": callback,
@@ -65,6 +66,16 @@ export async function exercise({
     },
   });
   assert.equal(assurance1.claims, README3.claims);
+  const protectedAge = (bits) =>
+    assurance2.hasChipProtection({
+      factName: "age",
+      assuranceLevel: "substantial",
+      disclosed: { v5: bits },
+    });
+  const signedChip = 0b10001111;
+  assert.equal(protectedAge(signedChip | (1 << 11) | (1 << 12)), false);
+  assert.equal(protectedAge(signedChip | (1 << 5)), true);
+  assert.equal(protectedAge(signedChip | (1 << 6)), true);
   for (const assurance of ["substantial", "high"]) {
     assert.deepEqual(
       await assurance1.verifyAge(sign(body(assurance)), "client", "saved"),

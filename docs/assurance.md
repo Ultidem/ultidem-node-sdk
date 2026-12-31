@@ -42,8 +42,8 @@ export async function verifyAge(
 ## Choose a level
 
 - **Low** includes printed evidence and facial age estimates. Use `@ultidem/sdk/age` to interpret the estimator and thresholds. An estimate cannot satisfy a document requirement.
-- **Substantial** is the claims reader’s default minimum. A signed document can establish a fact without establishing that the presenter is the person named.
-- **High** is the strongest level. Require it when your policy needs evidence binding the presenter to the document.
+- **Substantial** is the claims reader’s default minimum. For a chip, the issuer verifies the government signature, trust chain, signer validity and document expiry. Either an anti-clone check or a face match with liveness suffices. The issuer can accept a device report for Chip Authentication or an attested live face match. The issuer requires an anti-clone check whenever the signed document offers one. The level alone guarantees neither check individually. Citizenship carries the level without the bits.
+- **High** requires server-verified Active Authentication plus a live face match for a chip, or a verified, device-bound mobile driving licence.
 
 Use `meetsAssuranceLevel` from `@ultidem/sdk/mrtd` for comparisons. A level of `none` never passes. Never apply the strongest level to other claims in the response.
 
@@ -54,3 +54,25 @@ For [direct sign-in](direct-sign-in.md), a slot is a field in a signed credentia
 Use `verifySignInPresentationWithProvenance`. On the **same credential**, require the pinned fact ID, an accepted issuer, the value `1` for the requested threshold and sufficient assurance as interpreted by `@ultidem/sdk/mrtd`. Missing required bits give no assurance. A missing threshold is unknown.
 
 Request only what you need. Each app gets a different pseudonym, but disclosing an email address can link accounts.
+
+## Require a passport anti-clone check
+
+Use a direct presentation when you need the bits. An OpenID Connect assurance level alone cannot identify which check passed. For the age layout above, apply this additional test to the same verified age proof. The device reports Chip Authentication. For server-verified Active Authentication only, accept just `CHIP_AUTH_ACTIVE`.
+
+```ts
+import type { VerifiedFact } from "@ultidem/sdk/credentials";
+import { hasAssuranceBit, meetsAssuranceLevel } from "@ultidem/sdk/mrtd";
+
+export function hasChipProtection(age: VerifiedFact) {
+  const bits = age.disclosed.v5;
+  return (
+    age.factName === "age" &&
+    meetsAssuranceLevel(age.assuranceLevel, "substantial") &&
+    typeof bits === "number" &&
+    hasAssuranceBit(bits, "EVIDENCE_CHIP") &&
+    !hasAssuranceBit(bits, "EVIDENCE_MDL") &&
+    (hasAssuranceBit(bits, "CHIP_AUTH_ACTIVE") ||
+      hasAssuranceBit(bits, "CHIP_AUTH_DEVICE_ATTESTED"))
+  );
+}
+```

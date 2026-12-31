@@ -155,6 +155,11 @@ export function meetsAssuranceLevel(level: AssuranceLevel, minimum: AssuranceLev
 /**
  * OIDC4IDA `assurance_level` from the bitfield.
  *
+ * A trusted, in-date chip with verified data and a valid signer reaches
+ * `substantial` with either an anti-clone check or a live face match.
+ * Only the issuer can tell whether the chip offered an anti-clone check.
+ * It must require that check when offered.
+ *
  * `high` needs the holder actually bound to the document, and either form of
  * that binding counts — the issuer-verified one (bits 8, 9) or the
  * device-attested one (bits 11, 12). That mirrors what bit 6 already does for
@@ -214,7 +219,7 @@ export function assuranceLevel(value: number): AssuranceLevel {
     hasAssuranceBit(value, "TRUST_ANCHOR_PKD") &&
     hasAssuranceBit(value, "DS_VALID_AT_SIGNING") &&
     hasAssuranceBit(value, "DOC_NOT_EXPIRED") &&
-    antiClone;
+    (antiClone || (faceMatched && live));
   if (!substantial) return "low";
 
   if (hasAssuranceBit(value, "CHIP_AUTH_ACTIVE") && faceMatched && live) return "high";
@@ -290,13 +295,12 @@ export const ASSURANCE_BIT_DESCRIPTIONS: Readonly<Record<AssuranceBitName, strin
  * wording names the weakest thing a level admits rather than the strongest:
  * `low` includes a plastic card a forger could print and an estimate a model
  * made, and a summary that described only the signed-document case would be
- * the one a person believed. `substantial` still says that without a holder
- * binding the check proves the DOCUMENT, not the person.
+ * the one a person believed.
  */
 export const ASSURANCE_LEVEL_SUMMARIES: Readonly<Record<AssuranceLevel, string>> = Object.freeze({
   none: "This check did not establish that the document was genuine.",
-  low: "Something was checked, but nothing proved it genuine: a physical card examined by a phone camera (which a good forgery can pass), a facial age estimate, or a government signature without the checks that make it hard to copy.",
+  low: "This can be a camera check of a printed card, a facial age estimate or a document check recorded at low assurance.",
   substantial:
-    "A genuine, unexpired government document was read from its chip and proved it was not a copy. It does not establish that you are the person the document describes — that needs a face check.",
+    "The government signature on your unexpired document was verified. The chip passed an anti-copy check or your live face matched the signed photo. Either check can be enough, and your phone may have performed it.",
   high: "A genuine government document was bound to the person presenting it: either a passport chip that proved it was not a copy and whose photo matched a live face, or a driving licence from a phone wallet, which only the phone it was issued to can present.",
 });
