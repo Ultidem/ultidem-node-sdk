@@ -1,0 +1,11 @@
+# Sign in with One
+
+Install @ultidem/sdk with npm. ESM, Node.js 22.13 minimum. Use package subpaths and their declarations. Chromium tests cover button, portal and extension messaging.
+
+- Redirect flow — use /oidc after state validation and code exchange. Save and spend a nonce per attempt, check result.ok and key accounts by verified issuer and subject. Read docs/oidc.md.
+- Direct flow — build the request on the server with /credentials and a verified schema resolver. Check definitions at https://one.ultidem.com/api/credentials/facts. Use /identity in the browser. Verify with the saved request, canonical origin, trusted keys and an atomic consumeNonce hook. Check required disclosures and omissions. Read docs/direct-sign-in.md.
+- Evidence — /identity reads verified claims, /age interprets estimates and /mrtd reads assurance levels for documents and other facts. See docs/assurance.md.
+- UI — /button and /button/one-signin.css provide the button and styles. /extension carries typed public requests.
+- Ledger — /verify checks authenticated evidence and replay. /verify/grammar validates individual ledger fields. Read docs/ledger-verification.md.
+- Protocol — /credentials/wire supplies constants and encodings. /credentials/protocol contains holder operations. /credentials/engine lets you load the reference engine or supply your own per call. /suite and /suite/backends expose named suites and backend adapters. See docs/credentials-wire-contract.md.
+- Tests — /credentials/vectors and /credentials/issuer-testkit are for conformance and test issuers. Read docs/testing.md.

@@ -1,0 +1,141 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      release:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request replaces the run before it:
+# it contains that commit, so the older run only spends minutes. Never a tag (a
+# release) or a run started by hand.
+concurrency:
+  group: sdk-ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22.13.0, 24, 26]
+    name: build-test (node ${{ matrix.node-version }})
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
+      - run: npm run docs:check
+
+      - name: Exercise credential benchmark
+        run: npm run bench -- 1
+
+      - name: Browser tests
+        if: matrix.node-version == 24
+        run: |
+          node_modules/.bin/playwright-core install --with-deps --only-shell chromium
+          npm run test:browser
+
+      # `npm test` runs against src/. Consumers get the tarball, and every gap
+      # between the two — an exports subpath the build never emits, a `files`
+      # list that drops something, an import that only resolves because it is a
+      # devDependency here — is invisible until someone installs it. Build the
+      # real tarball, install it into an empty project, import every subpath.
+      - name: Publish smoke (pack, install, import)
+        run: npm run pack:check
+        env:
+          SDK_BROWSER: ${{ matrix.node-version == 24 && '1' || '0' }}
+          SDK_ARCHIVE: ${{ inputs.release && matrix.node-version == 24 && 'sdk.tgz' || '' }}
+
+      - name: Check the release archive
+        if: inputs.release && matrix.node-version == 24
+        run: |
+          npm publish ./sdk.tgz --dry-run --ignore-scripts --access public
+          sha256sum sdk.tgz > sdk.tgz.sha256
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.release && matrix.node-version == 24
+        with:
+          name: sdk
+          path: |
+            sdk.tgz
+            sdk.tgz.sha256
+          if-no-files-found: error
+
+  # HQC-256 (kem-1) constant-time check: valgrind memcheck with every secret
+  # marked undefined (native/hqc-256/timing/ctgrind.c), with the runner's clang
+  # and gcc at -O2 and -O3. Fails if valgrind is missing; never skips.
+  hqc-constant-time:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install valgrind
+        run: sudo apt-get update && sudo apt-get install -y valgrind clang lld
+
+      - name: Native known-answer tests
+        run: bash native/hqc-256/test/run-kat.sh
+
+      - name: Constant-time check (valgrind)
+        run: bash native/hqc-256/timing/run-ctgrind.sh
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Gate on the runtime dependencies installed by consumers.
+      - name: Audit (shipped dependencies)
+        run: npm audit --omit=dev --audit-level=low
+
+      # Dev-tooling advisories stay VISIBLE but non-blocking: nothing here
+      # reaches a consumer, and gating a merge on an unfixable transitive
+      # advisory in a test runner just teaches everyone to ignore a red check.
+      - name: Audit (dev dependencies, advisory only)
+        run: npm audit --audit-level=low
+        continue-on-error: true

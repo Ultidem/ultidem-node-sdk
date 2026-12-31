@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "cases": [
+    {
+      "C": "ultidem-test|ultidem",
+      "nameSecretHex": "9f2acea680e962176a5001e205be5d076062875ae6ca573637dcc4c198397b43",
+      "labels": {
+        "credentials": "609bb3f30fcb7f051a6a0159425392dfe04013df9500c3e7bebe40ee97ffae73",
+        "passkeys": "d928f2a852661495d068c7a2e55a07b14aec488cdb09a5a6149ea4e286753c08",
+        "totp": "479efe7da7827a5e0b1a1ab81e833aeb65863e0a25b12bf2cdd95fb837df9e3d",
+        "logins": "aa71752fd5c0d369308775bdc087c92dc6101e866dd466336648419b65e245a2"
+      }
+    },
+    {
+      "C": "ultidem-dev-1|ultidem",
+      "nameSecretHex": "9f2acea680e962176a5001e205be5d076062875ae6ca573637dcc4c198397b43",
+      "labels": {
+        "credentials": "957311a4e9d581ef3a9d0f360fbc18c9f2ebea9885ee3c26082ed377069015f0",
+        "passkeys": "bf43668956f4ebb5b9b4b371a85cf9de6245d14a6d941027e050517dcc73bbdf",
+        "totp": "353e74da384a32a5d968aae42288153d05954aceed4b3676a18b8cc2f48b8915",
+        "logins": "3f8a2415b31a0c5416829ad5acebb917670fb247d7c792593bcd5aa73f9a69f4"
+      }
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+diff -ruN a/pqclean/crypto_kem/hqc-256/clean/gf2x.c b/pqclean/crypto_kem/hqc-256/clean/gf2x.c
+--- a/pqclean/crypto_kem/hqc-256/clean/gf2x.c
++++ b/pqclean/crypto_kem/hqc-256/clean/gf2x.c
+@@ -1,3 +1,4 @@
++#include "ultidem_ct.h" /* ultidem */
+ #include "gf2x.h"
+ #include "parameters.h"
+ #include <stddef.h>
+@@ -48,8 +49,12 @@
+     tmp1 = a & 0x0f;
+ 
+     for (size_t i = 0; i < 16; ++i) {
+-        tmp2 = tmp1 - i;
+-        g ^= (u[i] & (uint64_t)(0 - (1 - ((uint64_t)(tmp2 | (0 - tmp2)) >> 63))));
++        tmp2 = tmp1; /* ultidem */
++        ULTIDEM_CT_HIDE(tmp2); /* ultidem: no induction variable derived from the secret */
++        tmp2 -= i; /* ultidem */
++        tmp2 = 1 - ((uint64_t)(tmp2 | (0 - tmp2)) >> 63); /* ultidem */
++        ULTIDEM_CT_HIDE(tmp2); /* ultidem */
++        g ^= (u[i] & (uint64_t)(0 - tmp2)); /* ultidem */
+     }
+ 
+     l = g;
+@@ -60,8 +65,12 @@
+         g = 0;
+         tmp1 = (a >> i) & 0x0f;
+         for (size_t j = 0; j < 16; ++j) {
+-            tmp2 = tmp1 - j;
+-            g ^= (u[j] & (uint64_t)(0 - (1 - ((uint64_t)(tmp2 | (0 - tmp2)) >> 63))));
++            tmp2 = tmp1; /* ultidem */
++            ULTIDEM_CT_HIDE(tmp2); /* ultidem: no induction variable derived from the secret */
++            tmp2 -= j; /* ultidem */
++            tmp2 = 1 - ((uint64_t)(tmp2 | (0 - tmp2)) >> 63); /* ultidem */
++            ULTIDEM_CT_HIDE(tmp2); /* ultidem */
++            g ^= (u[j] & (uint64_t)(0 - tmp2)); /* ultidem */
+         }
+ 
+         l ^= g << i;
+@@ -69,10 +78,18 @@
+     }
+ 
+     // Step 3
+-    mask_tab [0] = 0 - ((b >> 60) & 1);
+-    mask_tab [1] = 0 - ((b >> 61) & 1);
+-    mask_tab [2] = 0 - ((b >> 62) & 1);
+-    mask_tab [3] = 0 - ((b >> 63) & 1);
++    mask_tab [0] = (b >> 60) & 1; /* ultidem */
++    ULTIDEM_CT_HIDE(mask_tab[0]); /* ultidem */
++    mask_tab [0] = 0 - mask_tab[0]; /* ultidem */
++    mask_tab [1] = (b >> 61) & 1; /* ultidem */
++    ULTIDEM_CT_HIDE(mask_tab[1]); /* ultidem */
++    mask_tab [1] = 0 - mask_tab[1]; /* ultidem */
++    mask_tab [2] = (b >> 62) & 1; /* ultidem */
++    ULTIDEM_CT_HIDE(mask_tab[2]); /* ultidem */
++    mask_tab [2] = 0 - mask_tab[2]; /* ultidem */
++    mask_tab [3] = (b >> 63) & 1; /* ultidem */
++    ULTIDEM_CT_HIDE(mask_tab[3]); /* ultidem */
++    mask_tab [3] = 0 - mask_tab[3]; /* ultidem */
+ 
+     l ^= ((a << 60) & mask_tab[0]);
+     h ^= ((a >> 4) & mask_tab[0]);
+diff -ruN a/pqclean/crypto_kem/hqc-256/clean/gf.c b/pqclean/crypto_kem/hqc-256/clean/gf.c
+--- a/pqclean/crypto_kem/hqc-256/clean/gf.c
++++ b/pqclean/crypto_kem/hqc-256/clean/gf.c
+@@ -1,3 +1,4 @@
++#include "ultidem_ct.h" /* ultidem */
+ #include "gf.h"
+ #include "parameters.h"
+ #include <stddef.h>
+@@ -83,8 +84,12 @@
+     tmp1 = a & 3;
+ 
+     for (size_t i = 0; i < 4; i++) {
+-        tmp2 = (uint32_t)(tmp1 - i);
+-        g ^= (u[i] & (uint32_t)(0 - (1 - ((uint32_t)(tmp2 | (0 - tmp2)) >> 31))));
++        tmp2 = tmp1; /* ultidem */
++        ULTIDEM_CT_HIDE(tmp2); /* ultidem: no induction variable derived from the secret */
++        tmp2 = (uint32_t)(tmp2 - i); /* ultidem */
++        tmp2 = 1 - ((uint32_t)(tmp2 | (0 - tmp2)) >> 31); /* ultidem */
++        ULTIDEM_CT_HIDE(tmp2); /* ultidem */
++        g ^= (u[i] & (uint32_t)(0 - tmp2)); /* ultidem */
+     }
+ 
+     l = g;
+@@ -94,15 +99,21 @@
+         g = 0;
+         tmp1 = (a >> i) & 3;
+         for (size_t j = 0; j < 4; ++j) {
+-            tmp2 = (uint32_t)(tmp1 - j);
+-            g ^= (u[j] & (uint32_t)(0 - (1 - ((uint32_t)(tmp2 | (0 - tmp2)) >> 31))));
++            tmp2 = tmp1; /* ultidem */
++            ULTIDEM_CT_HIDE(tmp2); /* ultidem: no induction variable derived from the secret */
++            tmp2 = (uint32_t)(tmp2 - j); /* ultidem */
++            tmp2 = 1 - ((uint32_t)(tmp2 | (0 - tmp2)) >> 31); /* ultidem */
++            ULTIDEM_CT_HIDE(tmp2); /* ultidem */
++            g ^= (u[j] & (uint32_t)(0 - tmp2)); /* ultidem */
+         }
+ 
+         l ^= g << i;
+         h ^= g >> (8 - i);
+     }
+ 
+-    mask = (-((b >> 7) & 1));
++    mask = (b >> 7) & 1; /* ultidem */
++    ULTIDEM_CT_HIDE(mask); /* ultidem */
++    mask = -mask; /* ultidem */
+     l ^= ((a << 7) & mask);
+     h ^= ((a >> 1) & mask);
+ 
+diff -ruN a/pqclean/crypto_kem/hqc-256/clean/kem.c b/pqclean/crypto_kem/hqc-256/clean/kem.c
+--- a/pqclean/crypto_kem/hqc-256/clean/kem.c
++++ b/pqclean/crypto_kem/hqc-256/clean/kem.c
+@@ -1,3 +1,4 @@
++#include "ultidem_ct.h" /* ultidem */
+ #include "api.h"
+ #include "domains.h"
+ #include "fips202.h"
+@@ -122,6 +123,7 @@
+     result |= PQCLEAN_HQC256_CLEAN_vect_compare((uint8_t *)u, (uint8_t *)u2, VEC_N_SIZE_BYTES);
+     result |= PQCLEAN_HQC256_CLEAN_vect_compare((uint8_t *)v, (uint8_t *)v2, VEC_N1N2_SIZE_BYTES);
+ 
++    ULTIDEM_CT_HIDE(result); /* ultidem: see ultidem_ct.h */
+     result -= 1;
+ 
+     for (size_t i = 0; i < VEC_K_SIZE_BYTES; ++i) {
+diff -ruN a/pqclean/crypto_kem/hqc-256/clean/reed_muller.c b/pqclean/crypto_kem/hqc-256/clean/reed_muller.c
+--- a/pqclean/crypto_kem/hqc-256/clean/reed_muller.c
++++ b/pqclean/crypto_kem/hqc-256/clean/reed_muller.c
+@@ -1,3 +1,4 @@
++#include "ultidem_ct.h" /* ultidem */
+ #include "parameters.h"
+ #include "reed_muller.h"
+ #include <stdint.h>
+@@ -12,7 +13,12 @@
+ #define MULTIPLICITY                   CEIL_DIVIDE(PARAM_N2, 128)
+ 
+ // copy bit 0 into all bits of a 32 bit value
+-#define BIT0MASK(x) (uint32_t)(-((x) & 1))
++/* ultidem: the bit goes through ULTIDEM_CT_HIDE before it becomes a mask. */
++static inline uint32_t BIT0MASK(uint32_t x) {
++    uint32_t bit = x & 1;
++    ULTIDEM_CT_HIDE(bit);
++    return (uint32_t)(-bit);
++}
+ 
+ /**
+  * @brief Encode a single byte into a single codeword using RM(1,7)
+@@ -133,14 +139,20 @@
+     uint16_t t, abs, mask;
+     for (uint16_t i = 0; i < 128; ++i) {
+         t = transform[i];
+-        abs = t ^ ((uint16_t)(-(t >> 15)) & (t ^ -t)); // t = abs(t)
+-        mask = -(((uint16_t)(peak_abs - abs)) >> 15);
++        mask = t >> 15; /* ultidem */
++        ULTIDEM_CT_HIDE(mask); /* ultidem */
++        abs = t ^ ((uint16_t)(-mask) & (t ^ -t)); // t = abs(t) (ultidem)
++        mask = ((uint16_t)(peak_abs - abs)) >> 15; /* ultidem */
++        ULTIDEM_CT_HIDE(mask); /* ultidem */
++        mask = -mask; /* ultidem */
+         peak ^= mask & (peak ^ t);
+         pos ^= mask & (pos ^ i);
+         peak_abs ^= mask & (peak_abs ^ abs);
+     }
+     // set bit 7
+-    pos |= 128 & (uint16_t)((peak >> 15) - 1);
++    peak >>= 15; /* ultidem */
++    ULTIDEM_CT_HIDE(peak); /* ultidem */
++    pos |= 128 & (uint16_t)(peak - 1); /* ultidem */
+     return (uint8_t) pos;
+ }
+ 
+diff -ruN a/pqclean/crypto_kem/hqc-256/clean/reed_solomon.c b/pqclean/crypto_kem/hqc-256/clean/reed_solomon.c
+--- a/pqclean/crypto_kem/hqc-256/clean/reed_solomon.c
++++ b/pqclean/crypto_kem/hqc-256/clean/reed_solomon.c
+@@ -1,3 +1,4 @@
++#include "ultidem_ct.h" /* ultidem */
+ #include "fft.h"
+ #include "gf.h"
+ #include "parameters.h"
+@@ -113,10 +114,14 @@
+         deg_X_sigma_p = deg_X + deg_sigma_p;
+ 
+         // mask1 = 0xffff if(d != 0) and 0 otherwise
+-        mask1 = -((uint16_t) - d >> 15);
++        mask1 = (uint16_t) - d >> 15; /* ultidem */
++        ULTIDEM_CT_HIDE(mask1); /* ultidem */
++        mask1 = -mask1; /* ultidem */
+ 
+         // mask2 = 0xffff if(deg_X_sigma_p > deg_sigma) and 0 otherwise
+-        mask2 = -((uint16_t) (deg_sigma - deg_X_sigma_p) >> 15);
++        mask2 = (uint16_t) (deg_sigma - deg_X_sigma_p) >> 15; /* ultidem */
++        ULTIDEM_CT_HIDE(mask2); /* ultidem */
++        mask2 = -mask2; /* ultidem */
+ 
+         // mask12 = 0xffff if the deg_sigma increased and 0 otherwise
+         mask12 = mask1 & mask2;
+@@ -180,14 +185,18 @@
+     z[0] = 1;
+ 
+     for (i = 1; i < PARAM_DELTA + 1; ++i) {
+-        mask = -((uint16_t) (i - degree - 1) >> 15);
++        mask = (uint16_t) (i - degree - 1) >> 15; /* ultidem */
++        ULTIDEM_CT_HIDE(mask); /* ultidem */
++        mask = -mask; /* ultidem */
+         z[i] = mask & sigma[i];
+     }
+ 
+     z[1] ^= syndromes[0];
+ 
+     for (i = 2; i <= PARAM_DELTA; ++i) {
+-        mask = -((uint16_t) (i - degree - 1) >> 15);
++        mask = (uint16_t) (i - degree - 1) >> 15; /* ultidem */
++        ULTIDEM_CT_HIDE(mask); /* ultidem */
++        mask = -mask; /* ultidem */
+         z[i] ^= mask & syndromes[i - 1];
+ 
+         for (j = 1; j < i; ++j) {
+@@ -226,9 +235,13 @@
+     delta_counter = 0;
+     for (size_t i = 0; i < PARAM_N1; i++) {
+         found = 0;
+-        mask1 = (uint16_t) (-((int32_t)error[i]) >> 31); // error[i] != 0
++        mask1 = (uint16_t) ((uint32_t) (-((int32_t)error[i])) >> 31); // error[i] != 0 (ultidem)
++        ULTIDEM_CT_HIDE(mask1); /* ultidem */
++        mask1 = -mask1; /* ultidem */
+         for (size_t j = 0; j < PARAM_DELTA; j++) {
+-            mask2 = ~((uint16_t) (-((int32_t) j ^ delta_counter) >> 31)); // j == delta_counter
++            mask2 = (uint16_t) ((uint32_t) (-((int32_t) j ^ delta_counter)) >> 31); // j != delta_counter (ultidem)
++            ULTIDEM_CT_HIDE(mask2); /* ultidem */
++            mask2 = ~(uint16_t) -mask2; // j == delta_counter (ultidem)
+             beta_j[j] += mask1 & mask2 & gf_exp[i];
+             found += mask1 & mask2 & 1;
+         }
+@@ -250,7 +263,9 @@
+         for (size_t k = 1; k < PARAM_DELTA; ++k) {
+             tmp2 = PQCLEAN_HQC256_CLEAN_gf_mul(tmp2, (1 ^ PQCLEAN_HQC256_CLEAN_gf_mul(inverse, beta_j[(i + k) % PARAM_DELTA])));
+         }
+-        mask1 = (uint16_t) (((int16_t) i - delta_real_value) >> 15); // i < delta_real_value
++        mask1 = (uint16_t) ((uint32_t) ((int16_t) i - delta_real_value) >> 31); // i < delta_real_value (ultidem)
++        ULTIDEM_CT_HIDE(mask1); /* ultidem */
++        mask1 = -mask1; /* ultidem */
+         e_j[i] = mask1 & PQCLEAN_HQC256_CLEAN_gf_mul(tmp1, PQCLEAN_HQC256_CLEAN_gf_inverse(tmp2));
+     }
+ 
+@@ -258,9 +273,13 @@
+     delta_counter = 0;
+     for (size_t i = 0; i < PARAM_N1; ++i) {
+         found = 0;
+-        mask1 = (uint16_t) (-((int32_t)error[i]) >> 31); // error[i] != 0
++        mask1 = (uint16_t) ((uint32_t) (-((int32_t)error[i])) >> 31); // error[i] != 0 (ultidem)
++        ULTIDEM_CT_HIDE(mask1); /* ultidem */
++        mask1 = -mask1; /* ultidem */
+         for (size_t j = 0; j < PARAM_DELTA; j++) {
+-            mask2 = ~((uint16_t) (-((int32_t) j ^ delta_counter) >> 31)); // j == delta_counter
++            mask2 = (uint16_t) ((uint32_t) (-((int32_t) j ^ delta_counter)) >> 31); // j != delta_counter (ultidem)
++            ULTIDEM_CT_HIDE(mask2); /* ultidem */
++            mask2 = ~(uint16_t) -mask2; // j == delta_counter (ultidem)
+             error_values[i] += mask1 & mask2 & e_j[j];
+             found += mask1 & mask2 & 1;
+         }
+diff -ruN a/pqclean/crypto_kem/hqc-256/clean/vector.c b/pqclean/crypto_kem/hqc-256/clean/vector.c
+--- a/pqclean/crypto_kem/hqc-256/clean/vector.c
++++ b/pqclean/crypto_kem/hqc-256/clean/vector.c
+@@ -1,3 +1,4 @@
++#include "ultidem_ct.h" /* ultidem */
+ #include "parameters.h"
+ #include "parsing.h"
+ #include "randombytes.h"
+@@ -31,8 +32,12 @@
+     uint64_t tmp;
+ 
+     for (size_t i = 0; i < 64; ++i) {
+-        tmp = pos - i;
+-        tmp = 0 - (1 - ((uint64_t)(tmp | (0 - tmp)) >> 63));
++        tmp = pos; /* ultidem */
++        ULTIDEM_CT_HIDE(tmp); /* ultidem: no induction variable derived from the secret */
++        tmp -= i; /* ultidem */
++        tmp = 1 - ((uint64_t)(tmp | (0 - tmp)) >> 63); /* ultidem */
++        ULTIDEM_CT_HIDE(tmp); /* ultidem */
++        tmp = 0 - tmp; /* ultidem */
+         ret |= mask & tmp;
+         mask <<= 1;
+     }
+@@ -43,7 +48,9 @@
+ static inline uint32_t cond_sub(uint32_t r, uint32_t n) {
+     uint32_t mask;
+     r -= n;
+-    mask = 0 - (r >> 31);
++    mask = r >> 31; /* ultidem */
++    ULTIDEM_CT_HIDE(mask); /* ultidem */
++    mask = 0 - mask; /* ultidem */
+     return r + (n & mask);
+ }
+ 
+@@ -89,6 +96,7 @@
+             found |= compare_u32(support[j], support[i]);
+         }
+ 
++        ULTIDEM_CT_HIDE(found); /* ultidem */
+         mask32 = 0 - found;
+         support[i] = (mask32 & i) ^ (~mask32 & support[i]);
+     }
+@@ -104,6 +112,7 @@
+         for (size_t j = 0; j < weight; ++j) {
+             tmp = (uint32_t)(i - index_tab[j]);
+             tmp = 1 ^ ((uint32_t)(tmp | (0 - tmp)) >> 31);
++            ULTIDEM_CT_HIDE(tmp); /* ultidem */
+             mask64 = 0 - (uint64_t)tmp;
+             val |= (bit_tab[j] & mask64);
+         }

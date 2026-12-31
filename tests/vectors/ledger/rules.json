@@ -1,0 +1,69 @@
+{
+  "_generator": "Reference ledger implementation",
+  "_section": "Ledger rules",
+  "_measured": {
+    "genesis": 16175,
+    "enrolOntoNine": 20404,
+    "checkpoint17Heads": 19518,
+    "revokeNineTargets17Heads": 25825,
+    "ringOneDevice": 58382,
+    "ringTenDevices": 359486,
+    "limit": 49152
+  },
+  "rules": [
+    {
+      "schemaId": "ultidem.subject-root",
+      "version": "4.0",
+      "canonical": "{\"description\":\"The device list of a self-signed identity. Each record carries its statement in the chain and is signed by a listed device; removals also by the removal key. It governs the saved data and the profile of its identity.\",\"holderSignature\":\"statement/v1\",\"kind\":\"ultidem.rule\",\"params\":{\"doc\":\"3.0\",\"maxDevices\":10,\"maxStatementBytes\":49152,\"profile\":\"2.0\",\"slots\":16},\"record\":{\"schemaId\":\"ultidem.subject-root\",\"version\":\"4.0\"},\"v\":2}",
+      "ruleId": "74f5e89e9276ae91331ed50e97af8acf26321c258cd6a99a0d08e01de1d4150105eaf305139a757510f57c4bbe060daf9db0c2324ff6b74cb3eda1a2848b34c8cf1a5403c1de7e2f5e4f34de56e063e053004632a587d496042854af3f527cc7db5c5e58f43fae9ae8242f64da0b9eda55df8b5580690d83d7cc827fb82fa96b",
+      "cid": "bafkreidslhkiak2ods2ilte3edwml3z5ixqxbf5cbs27xq3zuuzl6ubotq"
+    },
+    {
+      "schemaId": "ultidem.doc",
+      "version": "3.0",
+      "canonical": "{\"description\":\"Saved data of a self-signed identity in one of its sixteen declared slots, signed by a listed device under the device list in force.\",\"holderSignature\":\"statement/v1\",\"kind\":\"ultidem.rule\",\"params\":{},\"record\":{\"schemaId\":\"ultidem.doc\",\"version\":\"3.0\"},\"v\":2}",
+      "ruleId": "84cb8520445fb00f0618f5a94951f67352e119a4dc7b7c8a5ca4c6a332ef15c3ada072cc76c2e24d295b4c7c2f188ad755cb2c6fb813c5ccf59ede389454ba8a62bff2ac564d54986e1262fa6d8920cfb538b59c3e68e073e3cd234b6e0dd1376545c1999d38e431003ea859dbb6ca4b04efcf0259acf750a1cbd5f7df7c6176",
+      "cid": "bafkreieowa7qzwpwvgxc24ngi6ixcqfb57uufcgikzxzbrjkl3y3eephca"
+    },
+    {
+      "schemaId": "ultidem.profile",
+      "version": "2.0",
+      "canonical": "{\"description\":\"The sealed profile of a self-signed identity, signed by a listed device under the device list in force.\",\"holderSignature\":\"statement/v1\",\"kind\":\"ultidem.rule\",\"params\":{},\"record\":{\"schemaId\":\"ultidem.profile\",\"version\":\"2.0\"},\"v\":2}",
+      "ruleId": "ba5c8d2cd1d0945b71272366635edb3ac27c824c2ed1de317c99d21545605e8d188b79aab6d311edc8ccfd51f3672a5cc9794318664b117298387abca0418f054c22df60fe6b369227ea8219e184f5337baa942cf182fcafd36e15febc893b6fed97606604eb8b03aa8a967430ba8c797c1b8a233efb720238e10cb3b32dedc7",
+      "cid": "bafkreiefm65dyawa5extgmuwcmx4t63wjvdszfdvlrlxw4r24qc5pp2bhi"
+    }
+  ],
+  "catalogue": {
+    "v": 1,
+    "entries": [
+      {
+        "schemaId": "ultidem.subject-root",
+        "version": "4.0",
+        "rule": "74f5e89e9276ae91331ed50e97af8acf26321c258cd6a99a0d08e01de1d4150105eaf305139a757510f57c4bbe060daf9db0c2324ff6b74cb3eda1a2848b34c8cf1a5403c1de7e2f5e4f34de56e063e053004632a587d496042854af3f527cc7db5c5e58f43fae9ae8242f64da0b9eda55df8b5580690d83d7cc827fb82fa96b"
+      },
+      {
+        "schemaId": "ultidem.doc",
+        "version": "3.0",
+        "rule": "84cb8520445fb00f0618f5a94951f67352e119a4dc7b7c8a5ca4c6a332ef15c3ada072cc76c2e24d295b4c7c2f188ad755cb2c6fb813c5ccf59ede389454ba8a62bff2ac564d54986e1262fa6d8920cfb538b59c3e68e073e3cd234b6e0dd1376545c1999d38e431003ea859dbb6ca4b04efcf0259acf750a1cbd5f7df7c6176"
+      },
+      {
+        "schemaId": "ultidem.profile",
+        "version": "2.0",
+        "rule": "ba5c8d2cd1d0945b71272366635edb3ac27c824c2ed1de317c99d21545605e8d188b79aab6d311edc8ccfd51f3672a5cc9794318664b117298387abca0418f054c22df60fe6b369227ea8219e184f5337baa942cf182fcafd36e15febc893b6fed97606604eb8b03aa8a967430ba8c797c1b8a233efb720238e10cb3b32dedc7"
+      }
+    ]
+  },
+  "catalogueScope": "self-signed:*",
+  "closedSetForMigrate": [
+    "74f5e89e9276ae91331ed50e97af8acf26321c258cd6a99a0d08e01de1d4150105eaf305139a757510f57c4bbe060daf9db0c2324ff6b74cb3eda1a2848b34c8cf1a5403c1de7e2f5e4f34de56e063e053004632a587d496042854af3f527cc7db5c5e58f43fae9ae8242f64da0b9eda55df8b5580690d83d7cc827fb82fa96b",
+    "84cb8520445fb00f0618f5a94951f67352e119a4dc7b7c8a5ca4c6a332ef15c3ada072cc76c2e24d295b4c7c2f188ad755cb2c6fb813c5ccf59ede389454ba8a62bff2ac564d54986e1262fa6d8920cfb538b59c3e68e073e3cd234b6e0dd1376545c1999d38e431003ea859dbb6ca4b04efcf0259acf750a1cbd5f7df7c6176",
+    "ba5c8d2cd1d0945b71272366635edb3ac27c824c2ed1de317c99d21545605e8d188b79aab6d311edc8ccfd51f3672a5cc9794318664b117298387abca0418f054c22df60fe6b369227ea8219e184f5337baa942cf182fcafd36e15febc893b6fed97606604eb8b03aa8a967430ba8c797c1b8a233efb720238e10cb3b32dedc7"
+  ],
+  "generations": {
+    "4.0": {
+      "root": "74f5e89e9276ae91331ed50e97af8acf26321c258cd6a99a0d08e01de1d4150105eaf305139a757510f57c4bbe060daf9db0c2324ff6b74cb3eda1a2848b34c8cf1a5403c1de7e2f5e4f34de56e063e053004632a587d496042854af3f527cc7db5c5e58f43fae9ae8242f64da0b9eda55df8b5580690d83d7cc827fb82fa96b",
+      "doc": "84cb8520445fb00f0618f5a94951f67352e119a4dc7b7c8a5ca4c6a332ef15c3ada072cc76c2e24d295b4c7c2f188ad755cb2c6fb813c5ccf59ede389454ba8a62bff2ac564d54986e1262fa6d8920cfb538b59c3e68e073e3cd234b6e0dd1376545c1999d38e431003ea859dbb6ca4b04efcf0259acf750a1cbd5f7df7c6176",
+      "profile": "ba5c8d2cd1d0945b71272366635edb3ac27c824c2ed1de317c99d21545605e8d188b79aab6d311edc8ccfd51f3672a5cc9794318664b117298387abca0418f054c22df60fe6b369227ea8219e184f5337baa942cf182fcafd36e15febc893b6fed97606604eb8b03aa8a967430ba8c797c1b8a233efb720238e10cb3b32dedc7"
+    }
+  }
+}

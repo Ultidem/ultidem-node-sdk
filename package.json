@@ -1,0 +1,177 @@
+{
+  "name": "@ultidem/sdk",
+  "version": "1.0.0",
+  "description": "Sign in with One for JavaScript and TypeScript. Verify OpenID Connect ID tokens, selective disclosures and post-quantum signatures in Node.js.",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "license": "MIT",
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ultidem/ultidem-node-sdk.git"
+  },
+  "homepage": "https://github.com/Ultidem/ultidem-node-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/Ultidem/ultidem-node-sdk/issues"
+  },
+  "keywords": [
+    "ultidem",
+    "one",
+    "sign-in-with-one",
+    "identity",
+    "digital-identity",
+    "passwordless",
+    "authentication",
+    "oidc",
+    "openid-connect",
+    "sign-in",
+    "post-quantum",
+    "ml-dsa",
+    "ml-kem",
+    "privacy",
+    "browser-extension",
+    "sdk",
+    "bbs",
+    "anonymous-credentials",
+    "zero-knowledge",
+    "selective-disclosure",
+    "verifiable-credentials",
+    "typescript",
+    "javascript",
+    "id-token"
+  ],
+  "files": [
+    "dist",
+    "docs",
+    "!docs/api.md",
+    "README.md",
+    "llms.txt",
+    "CHANGELOG.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "SECURITY.md"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./extension": {
+      "types": "./dist/extension/index.d.ts",
+      "import": "./dist/extension/index.js"
+    },
+    "./identity": {
+      "types": "./dist/identity/index.d.ts",
+      "import": "./dist/identity/index.js"
+    },
+    "./verify": {
+      "types": "./dist/verify/index.d.ts",
+      "import": "./dist/verify/index.js"
+    },
+    "./oidc": {
+      "types": "./dist/oidc/index.d.ts",
+      "import": "./dist/oidc/index.js"
+    },
+    "./suite": {
+      "types": "./dist/suite/index.d.ts",
+      "import": "./dist/suite/index.js"
+    },
+    "./credentials": {
+      "types": "./dist/credentials/index.d.ts",
+      "import": "./dist/credentials/index.js"
+    },
+    "./credentials/wire": {
+      "types": "./dist/credentials/wire.d.ts",
+      "import": "./dist/credentials/wire.js"
+    },
+    "./credentials/protocol": {
+      "types": "./dist/credentials/protocol.d.ts",
+      "import": "./dist/credentials/protocol.js"
+    },
+    "./credentials/issuer-testkit": {
+      "types": "./dist/credentials/testkit.d.ts",
+      "import": "./dist/credentials/testkit.js"
+    },
+    "./credentials/vectors": {
+      "types": "./dist/credentials/vectors/index.d.ts",
+      "import": "./dist/credentials/vectors/index.js"
+    },
+    "./age": {
+      "types": "./dist/age/index.d.ts",
+      "import": "./dist/age/index.js"
+    },
+    "./mrtd": {
+      "types": "./dist/mrtd/index.d.ts",
+      "import": "./dist/mrtd/index.js"
+    },
+    "./button": {
+      "types": "./dist/button/index.d.ts",
+      "import": "./dist/button/index.js"
+    },
+    "./button/one-signin.css": "./dist/button/one-signin.css",
+    "./suite/backends": {
+      "types": "./dist/suite/backends.d.ts",
+      "import": "./dist/suite/backends.js"
+    },
+    "./credentials/engine": {
+      "types": "./dist/credentials/backend.d.ts",
+      "import": "./dist/credentials/backend.js"
+    },
+    "./verify/grammar": {
+      "types": "./dist/verify/grammar.d.ts",
+      "import": "./dist/verify/grammar.js"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "docs:api": "node scripts/api.mjs",
+    "docs:check": "node scripts/api.mjs --check",
+    "dev": "tsc -w -p tsconfig.build.json",
+    "clean": "node scripts/clean.mjs",
+    "lint": "eslint . && npm run format:check",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ct": "bash native/hqc-256/timing/run-ctgrind.sh",
+    "test:kat-native": "bash native/hqc-256/test/run-kat.sh",
+    "test:timing": "bash native/hqc-256/timing/run-dudect.sh && npm run build && node scripts/hqc-timing.mjs",
+    "build:hqc": "bash native/hqc-256/build-wasm.sh",
+    "pack:check": "node scripts/pack-smoke.mjs",
+    "vectors:generate": "npm run build && tsc -p scripts/tsconfig.json && node scripts/generate-credential-vectors.mjs",
+    "test:browser": "node --test tests/browser.mjs",
+    "bench": "node bench/credentials-bench.mjs",
+    "format:check": "prettier --check README.md 'docs/*.md' '!docs/api.md' scripts/boundary.mjs .github/workflows/*.yml src/verify/{batch-tx,ledger/pages}.ts src/credentials/verifier.ts src/suite/{core,index,kem,jws,signatures}.ts tests/{example-calls.mjs,packed-examples.mjs,consumer.types.mts,public-release.test.ts}",
+    "prepare": "npm run build"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "@typescript-eslint/eslint-plugin": "^8.18.0",
+    "@typescript-eslint/parser": "^8.18.0",
+    "eslint": "^9.39.4",
+    "globals": "^17.6.0",
+    "happy-dom": "^21.0.4",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "rolldown": "1.6.0"
+  },
+  "dependencies": {
+    "@digitalbazaar/bbs-signatures": "3.1.0",
+    "@noble/ciphers": "2.5.0",
+    "@noble/curves": "2.5.2",
+    "@noble/hashes": "2.5.1",
+    "@noble/post-quantum": "0.8.1"
+  },
+  "author": "Ultidem LLC"
+}
