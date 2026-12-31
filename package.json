@@ -15,7 +15,7 @@
     "type": "git",
     "url": "git+https://github.com/Ultidem/ultidem-node-sdk.git"
   },
-  "homepage": "https://github.com/Ultidem/ultidem-node-sdk#readme",
+  "homepage": "https://developer.ultidem.com/docs/sdk",
   "bugs": {
     "url": "https://github.com/Ultidem/ultidem-node-sdk/issues"
   },
@@ -43,7 +43,13 @@
     "verifiable-credentials",
     "typescript",
     "javascript",
-    "id-token"
+    "id-token",
+    "login",
+    "oauth2",
+    "sso",
+    "age-verification",
+    "nodejs",
+    "auth"
   ],
   "files": [
     "dist",
